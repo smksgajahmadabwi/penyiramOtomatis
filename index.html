@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEM PENYIRAMAN OTOMATIS</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #eaf1f7;
+            color: #333;
+        }
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+            background: #ffffff;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+        }
+        header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 5px solid #007bff;
+            margin-bottom: 30px;
+        }
+        .logo-img {
+            max-width: 150px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        h1 {
+            color: #007bff;
+            font-size: 2.8em;
+            margin: 5px 0 10px 0;
+        }
+        h2 {
+            color: #28a745;
+            border-left: 6px solid #28a745;
+            padding-left: 12px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        h3 {
+            color: #17a2b8;
+            margin-top: 25px;
+            font-size: 1.5em;
+        }
+        p, ul, ol {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        .code-block {
+            background-color: #f6f8fa;
+            border: 1px solid #c8d3dd;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.85em;
+            color: #384d5f;
+            white-space: pre;
+        }
+        .safety-alert {
+            background-color: #fff0f0;
+            border-left: 6px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+        .explanation-box {
+            background-color: #f1f8ff;
+            border: 1px solid #007bff;
+            padding: 18px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .component-visual {
+            text-align: center;
+            margin: 25px 0;
+            padding: 15px;
+            border: 1px dashed #a0c3ff;
+            border-radius: 10px;
+            display: inline-block;
+            width: 48%;
+            box-sizing: border-box;
+            margin-right: 1%;
+        }
+        .component-visual img {
+            max-width: 120px;
+            height: auto;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .component-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        
+        /* Styles for the flowchart */
+        .flowchart-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 800px;
+        }
+        .flowchart-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .flowchart-step {
+            background-color: #fff;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 0 10px;
+            text-align: center;
+            width: 180px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .flowchart-step.sensor {
+            border-color: #28a745;
+        }
+        .flowchart-step.server {
+            border-color: #17a2b8;
+        }
+        .flowchart-step.actuator {
+            border-color: #dc3545;
+        }
+        .flowchart-step.dashboard {
+            border-color: #ffc107;
+        }
+        .flowchart-arrow {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            color: #007bff;
+        }
+        .flowchart-connector {
+            width: 2px;
+            height: 30px;
+            background-color: #007bff;
+            margin: 0 auto;
+        }
+        .flowchart-horizontal-connector {
+            height: 2px;
+            width: 100px;
+            background-color: #007bff;
+            margin: 0 10px;
+            align-self: center;
+        }
+        .flowchart-step-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .flowchart-step-desc {
+            font-size: 0.85em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <img src="logo.png" alt="Logo Sekolah" class="logo-img">
+        <h1>PROJECT IOT KELAS XI TKJ DAN TAV</h1>
+        <h2>SISTEM PENYIRAM OTOMATIS BERBASIS CLIENT SERVER</h2>
+    </header>
+
+    <section>
+        <h2>A. Tujuan Pembelajaran</h2>
+        <p>Proyek ini bertujuan untuk memberikan pengalaman praktis dalam membangun sistem Client-Server multi-sensor IoT dengan fokus pada pengendalian aktuator tegangan tinggi.</p>
+        <ul>
+            <li><strong>Pemahaman Arsitektur:</strong> Menguasai konsep komunikasi data multi-client (ESP32) ke satu server pusat (Sonoff V1).</li>
+            <li><strong>Pengendalian Aktuator 220V:</strong> Mengimplementasikan kontrol perangkat listrik AC (Selenoid Valve) secara aman melalui relay internal.</li>
+            <li><strong>Pengembangan Web:</strong> Mampu merancang Dashboard Web sederhana (HTML/JavaScript) untuk monitoring dan visualisasi data real-time.</li>
+            <li><strong>Debugging dan Logika:</strong> Mampu menetapkan ambang batas sensor (<code>THRESHOLD</code>) dan menerapkan logika IF-THEN untuk otomatisasi.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>B. Dasar Teori</h2>
+
+        <div class="component-section">
+            <div class="component-visual">
+                <img src="sonoff.jpg" alt="Gambar Modul Sonoff Basic R2">
+                <h3>1. MODUL SONOFF BASIC R2 (SERVER) - ESP8285</h3>
+                <p><strong>Fungsi:</strong> Server pusat kontrol sistem. Menggunakan chip ESP8285 (setara ESP8266 dengan memori terintegrasi) dan relay internal untuk switching 220V.</p>
+            </div>
+            <div class="component-visual">
+                <img src="esp32.jpg" alt="Gambar Modul ESP32">
+                <h3>2. ESP32 (CLIENT)</h3>
+                <p><strong>Fungsi:</strong> Akuisisi data sensor. Dikonfigurasi sebagai klien yang mengirimkan data kelembahan ke Server. Memiliki kemampuan analog yang baik (12-bit ADC).</p>
+            </div>
+            <div class="component-visual">
+                <img src="soil.jpg" alt="Gambar Sensor Kelembaban Tanah">
+                <h3>3. SOIL MOISTURE (SENSOR)</h3>
+                <p><strong>Fungsi:</strong> Mengukur resistensi tanah. Output analog (dihubungkan ke GPIO 34 ESP32). Nilai analog **Tinggi** diartikan sebagai tanah **Kering** (membutuhkan air).</p>
+            </div>
+            <div class="component-visual">
+                <img src="selenoid.jpg" alt="Gambar Selenoid Valve 220V">
+                <h3>4. SELENOID VALVE 220V</h3>
+                <p><strong>Fungsi:</strong> Aktuator. Katup air yang dibuka/ditutup secara elektrik. Dihubungkan ke output 220V Relay Sonoff. Membuka aliran air saat diberi tegangan.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>C. Alur Kerja Sistem (Flow Chart)</h2>
+        <div class="flowchart-container">
+            <div class="flowchart">
+                <!-- Row 1: Start -->
+                <div class="flowchart-row">
+                    <div class="flowchart-step">
+                        <div class="flowchart-step-title">START</div>
+                        <div class="flowchart-step-desc">Sistem dihidupkan</div>
+                        <div class="flowchart-arrow">↓</div>
+                    </div>
+                </div>
+                
+                <!-- Row 2: Sensor Reading -->
+                <div class="flowchart-row">
+                    <div class="flowchart-step sensor">
+                        <div class="flowchart-step-title">SENSOR READING</div>
+                        <div class="flowchart-step-desc">ESP32 membaca nilai kelembaban tanah</div>
+                        <div class="flowchart-arrow">↓</div>
+                    </div>
+                </div>
+                
+                <!-- Row 3: Data Transmission -->
+                <div class="flowchart-row">
+                    <div class="flowchart-step">
+                        <div class="flowchart-step-title">DATA TRANSMISSION</div>
+                        <div class="flowchart-step-desc">ESP32 mengirim data ke Server Sonoff</div>
+                        <div class="flowchart-arrow">↓</div>
+                    </div>
+                </div>
+                
+                <!-- Row 4: Server Processing -->
+                <div class="flowchart-row">
+                    <div class="flowchart-step server">
+                        <div class="flowchart-step-title">SERVER PROCESSING</div>
+                        <div class="flowchart-step-desc">Server menerima & memproses data</div>
+                    </div>
+                </div>
+                
+                <!-- Row 5: Decision -->
+                <div class="flowchart-row">
+                    <div class="flowchart-connector"></div>
+                </div>
+                
+                <div class="flowchart-row">
+                    <div class="flowchart-step">
+                        <div class="flowchart-step-title">DECISION</div>
+                        <div class="flowchart-step-desc">Apakah nilai sensor > THRESHOLD?</div>
+                    </div>
+                </div>
+                
+                <!-- Row 6: Decision Branches -->
+                <div class="flowchart-row">
+                    <div class="flowchart-connector"></div>
+                </div>
+                
+                <div class="flowchart-row">
+                    <div class="flowchart-horizontal-connector"></div>
+                    <div class="flowchart-step actuator">
+                        <div class="flowchart-step-title">AKTIFKAN RELAY</div>
+                        <div class="flowchart-step-desc">Selenoid Valve terbuka, penyiraman aktif</div>
+                    </div>
+                    <div class="flowchart-horizontal-connector"></div>
+                    <div class="flowchart-step">
+                        <div class="flowchart-step-title">MATIKAN RELAY</div>
+                        <div class="flowchart-step-desc">Selenoid Valve tertutup, penyiraman berhenti</div>
+                    </div>
+                    <div class="flowchart-horizontal-connector"></div>
+                </div>
+                
+                <!-- Row 7: Dashboard Update -->
+                <div class="flowchart-row">
+                    <div class="flowchart-connector"></div>
+                </div>
+                
+                <div class="flowchart-row">
+                    <div class="flowchart-step dashboard">
+                        <div class="flowchart-step-title">UPDATE DASHBOARD</div>
+                        <div class="flowchart-step-desc">Status sistem diperbarui di web dashboard</div>
+                        <div class="flowchart-arrow">↓</div>
+                    </div>
+                </div>
+                
+                <!-- Row 8: Wait and Repeat -->
+                <div class="flowchart-row">
+                    <div class="flowchart-step">
+                        <div class="flowchart-step-title">WAIT & REPEAT</div>
+                        <div class="flowchart-step-desc">Tunggu 500ms, ulangi dari awal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="explanation-box">
+            <h4>Penjelasan Flow Chart:</h4>
+            <ul>
+                <li><strong>Siklus Kontinu:</strong> Sistem berjalan dalam loop tak terbatas, membaca sensor setiap 500ms.</li>
+                <li><strong>Logika Keputusan:</strong> Server membandingkan nilai sensor dengan THRESHOLD (1000). Jika ada sensor yang melaporkan nilai di atas ambang batas, relay akan diaktifkan.</li>
+                <li><strong>Kontrol Aktuator:</strong> Relay mengontrol Selenoid Valve 220V yang membuka/menutup aliran air.</li>
+                <li><strong>Monitoring Real-time:</strong> Dashboard web menampilkan status sistem secara real-time melalui pembaruan AJAX/Fetch API.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>D. Detail Kode Program (Sketch)</h2>
+
+        <h3>D.1. Sketch Client (ESP32)</h3>
+        <div class="code-block">
+            <pre><code>
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+
+const char* ssid = "TomJerry";
+const char* password = "arduino68";
+
+// Setiap klien harus memiliki ID unik
+const int DEVICE_ID = 1; 
+
+const char* SERVER_IP = "192.168.1.100"; 
+const int SENSOR_PIN = 34; // Pin Analog ESP32
+
+long lastSendTime = 0;
+#define SEND_INTERVAL 500 // Kirim data setiap 0.5 detik
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi connected.");
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) {
+    long now = millis();
+    
+    if (now - lastSendTime > SEND_INTERVAL) {
+      lastSendTime = now;
+
+      int sensorValue = analogRead(SENSOR_PIN);
+      
+      // Pembentukan URL untuk mengirim data:
+      // Endpoint: /submit
+      // Parameter 1: id (DEVICE_ID)
+      // Parameter 2: value (sensorValue)
+      String serverPath = "http://";
+      serverPath += SERVER_IP;
+      serverPath += "/submit?id=" + String(DEVICE_ID);
+      serverPath += "&value=" + String(sensorValue);
+
+      HTTPClient http;
+      http.begin(serverPath);
+      
+      int httpResponseCode = http.GET();
+      http.end();
+    }
+  }
+}
+            </code></pre>
+        </div>
+        <div class="explanation-box">
+            <h4>Analisis Kode Client:</h4>
+            <ul>
+                <li><strong>Protokol Komunikasi:</strong> Klien menggunakan pustaka `HTTPClient` untuk membuat permintaan GET ke Server. Protokol ini ringan dan ideal untuk pengiriman data sensor berkala.</li>
+                <li><strong>Payload Data:</strong> Data dikirimkan melalui parameter URL (Query String), misalnya: `http://192.168.1.100/submit?id=1&value=1200`.</li>
+                <li><strong>Frekuensi:</strong> Data dikirim setiap 500 ms (setengah detik), memastikan Dashboard dan logika Server selalu diperbarui dengan data kelembaban terbaru.</li>
+            </ul>
+        </div>
+
+        <h3>D.2. Sketch Server (Modul Sonoff Basic R2 / ESP8285)</h3>
+        <div class="code-block">
+            <pre><code>
+#include &lt;ESP8266WiFi.h&gt;
+#include &lt;ESP8266WebServer.h&gt;
+#include &lt;ArduinoJson.h&gt;
+
+// --- KONFIGURASI JARINGAN & IP STATIS ---
+const char* ssid = "TomJerry";
+const char* password = "arduino68";
+IPAddress local_IP(192, 168, 1, 100); 
+IPAddress gateway(192, 168, 1, 1);
+IPAddress subnet(255, 255, 255, 0);
+
+ESP8266WebServer server(80);
+
+// --- KONTROL LOGIKA ---
+const int RELAY_PIN = 12; // GPIO 12 (D12) untuk Relay Sonoff
+const int THRESHOLD = 1000; // Ambang Batas Kering
+
+int sensorValue[4] = {0, 0, 0, 0}; // Buffer 4 sensor
+
+void handleDataSubmission() {
+  if (server.hasArg("id") && server.hasArg("value")) {
+    int id = server.arg("id").toInt(); 
+    int value = server.arg("value").toInt();
+
+    if (id >= 1 && id <= 4) {
+      sensorValue[id - 1] = value; // Simpan ke array (ID 1 -> Index 0)
+      server.send(200, "text/plain", "OK");
+      checkAndControlRelay(); // Pemicu kontrol
+    } else {
+      server.send(400, "text/plain", "Invalid ID");
+    }
+  } else {
+    server.send(400, "text/plain", "Missing parameters");
+  }
+}
+
+void checkAndControlRelay() {
+  bool trigger_alert = false;
+  
+  // LOGIKA KONTROL: Jika salah satu sensor menunjukkan kekeringan
+  for (int i = 0; i < 4; i++) {
+    if (sensorValue[i] > THRESHOLD) {
+      trigger_alert = true;
+      break; 
+    }
+  }
+
+  // Kontrol Relay (Selenoid Valve)
+  if (trigger_alert) {
+    digitalWrite(RELAY_PIN, HIGH); // NYALA -> BUKA SELENOID
+  } else {
+    digitalWrite(RELAY_PIN, LOW);  // MATI -> TUTUP SELENOID
+  }
+}
+
+void handleDataRetrieval() {
+  // Fungsi untuk mengirim data JSON ke Dashboard
+  StaticJsonDocument&lt;256&gt; doc;
+
+  for (int i = 0; i < 4; i++) {
+    String key = "S" + String(i + 1); 
+    doc[key] = sensorValue[i];
+  }
+  doc["Relay"] = digitalRead(RELAY_PIN); 
+
+  String output;
+  serializeJson(doc, output);
+  server.send(200, "application/json", output);
+}
+
+void handleRoot() {
+  // --- INI ADALAH KODE LENGKAP HTML DASHBOARD YANG DIKIRIM KE BROWSER ---
+  String html_page = "";
+  // ... (HTML/CSS dan JavaScript untuk menampilkan S1, S2, S3, S4, dan status Relay) ...
+  // JavaScript menggunakan Fetch API untuk mengambil data dari endpoint /data
+  // Contoh Fetch: fetch('http://192.168.1.100/data')
+  // ...
+  server.send(200, "text/html", html_page);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW); // Default aman (Katup tertutup)
+
+  // Konfigurasi IP Statis dan Koneksi WiFi
+  WiFi.config(local_IP, gateway, subnet);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+
+  // Setup Endpoint
+  server.on("/", HTTP_GET, handleRoot); 
+  server.on("/submit", HTTP_GET, handleDataSubmission); 
+  server.on("/data", HTTP_GET, handleDataRetrieval);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}
+            </code></pre>
+        </div>
+        <div class="explanation-box">
+            <h4>Analisis Kode Server:</h4>
+            <ul>
+                <li><strong>Multi-Sensor Management:</strong> Server menggunakan array `sensorValue[4]` untuk melacak data dari empat klien berbeda, diindeks berdasarkan `id` yang dikirim dari klien.</li>
+                <li><strong>Kontrol Otomatis:</strong> Fungsi `checkAndControlRelay()` adalah inti dari otomatisasi. Jika hanya satu dari empat sensor yang melaporkan nilai di atas `THRESHOLD`, variabel `trigger_alert` menjadi `true`, dan Relay (Selenoid Valve) akan diaktifkan.</li>
+                <li><strong>Dashboard Interaktif:</strong> Endpoint `/data` memberikan data JSON yang sangat penting. Dashboard web yang disajikan melalui `handleRoot()` menggunakan JavaScript Fetch API untuk terus-menerus menarik data ini (setiap 500ms) dan memperbarui tampilan tanpa me-refresh halaman (AJAX/Fetch).</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>E. Langkah Kerja Implementasi</h2>
+        <ol>
+            <li>
+                <h3>Persiapan Firmware Sonoff</h3>
+                <p>Flash Modul Sonoff Basic R2 (ESP8285) menggunakan Arduino IDE dengan memilih board ESP8266 Generic dan mengunggah sketsa `SERVER.ino`. Pastikan IP Statis (<code>192.168.1.100</code>) berhasil dikonfigurasi.</p>
+            </li>
+            <li>
+                <h3>Konfigurasi Klien</h3>
+                <p>Ubah `DEVICE_ID` pada sketsa `CLIENT.ino` untuk setiap modul ESP32. Hubungkan pin analog sensor ke GPIO 34 pada masing-masing ESP32, lalu unggah kode.</p>
+            </li>
+            <li>
+                <h3>Pemasangan dan Keamanan 220V</h3>
+                <p>Hubungkan Selenoid Valve 220V ke terminal output Modul Sonoff Basic R2 (Terminal COM dan NO/NC, tergantung konfigurasi relay). Pastikan semua pengkabelan AC terlindungi dan aman.</p>
+            </li>
+            <li>
+                <h3>Pengujian Fungsionalitas</h3>
+                <p>Akses <code>http://192.168.1.100/</code> dari browser. Dashboard akan menampilkan nilai S1-S4. Uji satu sensor: Jika nilai meningkat di atas 1000, status Relay harus berubah menjadi AKTIF, dan Selenoid Valve 220V harus terbuka untuk menyiram. Jika semua sensor di bawah 1000, Relay harus MATI, menutup katup air.</p>
+            </li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>F. Daftar Pustaka</h2>
+        <ul>
+            <li>Arduino Core for ESP8266 & ESP32 Documentation.</li>
+            <li>Pustaka ArduinoJson.org (Serialisasi Data).</li>
+            <li>HTTP Protocol Standards (GET Request).</li>
+        </ul>
+    </section>
+
+</div>
+
+</body>
+</html>
